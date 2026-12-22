@@ -1,0 +1,26 @@
+name: Mathematical question or proposal
+description: Ask about a proof or example, suggest a comparison, or propose an integration.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: domain
+    attributes:
+      label: Which passage, example or application?
+      description: A heading, file path, link or short description is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to understand or change?
+      description: For a proof, point to the step or assumption. For an application, describe the result you need. For a benchmark, name the comparison and what you would measure.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Evidence someone can check
+      description: A worked example, counterexample, measurement with its units, or command and output can help. For a numerical fast path, an exact reference calculation is useful.
+    validations:
+      required: false

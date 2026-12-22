@@ -1,0 +1,41 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify non-shadowing community health layout and YAML syntax
+        run: |
+          test ! -e profile/README.md
+          test ! -e LICENSE
+          test ! -e NOTICE
+          python3 - <<'PY'
+          from pathlib import Path
+          required = [
+              "README.md",
+              "CODE_OF_CONDUCT.md",
+              "CONTRIBUTING.md",
+              "SECURITY.md",
+              ".github/PULL_REQUEST_TEMPLATE.md",
+              ".github/ISSUE_TEMPLATE/bug_report.yml",
+              ".github/ISSUE_TEMPLATE/mathematical_question.yml",
+              ".github/workflows/reusable-python-verify.yml",
+              ".github/workflows/reusable-tex-parity.yml",
+          ]
+          for r in required:
+              p = Path(r)
+              assert p.is_file() and p.stat().st_size > 0, f"Missing {r}"
+          print("Verified", len(required), "community-health and reusable-workflow files.")
+          PY

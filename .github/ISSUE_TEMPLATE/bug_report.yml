@@ -1,0 +1,36 @@
+name: Bug or Counterexample Report
+description: Report an algorithmic bug, numerical discrepancy, or mathematical counterexample
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A hand calculation or a link to a failed run is welcome. Include code only when it helps reproduce the result.
+  - type: input
+    id: module
+    attributes:
+      label: Affected Module or Dossier
+      description: Path to the Python module, benchmark, or Markdown dossier
+      placeholder: "e.g., demonstrators/spiked_casorati_svd_and_fd_epoch_sieve.py"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How can we see the discrepancy?
+      description: Give the input and calculation, a proof step, a run link or a small example.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Observed Mathematical Result
+      description: What does the passage predict and what happens in this case?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS and Python version, if relevant
+      placeholder: "e.g., macOS 15 / Python 3.12.7"
