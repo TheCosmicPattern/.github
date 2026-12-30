@@ -13,29 +13,37 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Verify non-shadowing community health layout and YAML syntax
+      - name: Check the contributor routes, form fields and callable workflows
         run: |
           test ! -e profile/README.md
           test ! -e LICENSE
           test ! -e NOTICE
-          python3 - <<'PY'
-          from pathlib import Path
-          required = [
-              "README.md",
-              "CODE_OF_CONDUCT.md",
-              "CONTRIBUTING.md",
-              "SECURITY.md",
-              ".github/PULL_REQUEST_TEMPLATE.md",
-              ".github/ISSUE_TEMPLATE/bug_report.yml",
-              ".github/ISSUE_TEMPLATE/mathematical_question.yml",
-              ".github/workflows/reusable-python-verify.yml",
-              ".github/workflows/reusable-tex-parity.yml",
-          ]
-          for r in required:
-              p = Path(r)
-              assert p.is_file() and p.stat().st_size > 0, f"Missing {r}"
-          print("Verified", len(required), "community-health and reusable-workflow files.")
-          PY
+          ruby -ryaml - <<'RUBY'
+          links = File.read("README.md").scan(/\]\((?!https?:)([^)]+)\)/).flatten
+          required = %w[CODE_OF_CONDUCT.md CONTRIBUTING.md SECURITY.md .github/PULL_REQUEST_TEMPLATE.md]
+          abort "Missing contributor route" unless (required - links).empty?
+          links.each { |p| abort "No content at #{p}" if File.read(p).strip.empty? }
+          # A second copy of the bug form cannot replace a way to ask a question.
+          forms = {"bug_report" => %w[module repro expected], "mathematical_question" => %w[domain summary]}
+          forms.each do |name, fields|
+            path = ".github/ISSUE_TEMPLATE/#{name}.yml"
+            abort "Missing form link #{path}" unless links.include?(path)
+            body = YAML.safe_load(File.read(path)).fetch("body")
+            ids = body.map { |f| f["id"] }.compact
+            mandatory = body.select { |f| f.dig("validations", "required") }.map { |f| f["id"] }
+            abort "Wrong fields in #{name}" unless ids.uniq == ids && mandatory.sort == fields.sort
+          end
+          %w[reusable-python-verify reusable-tex-parity].each do |name|
+            path = ".github/workflows/#{name}.yml"
+            abort "Missing workflow link #{path}" unless links.include?(path)
+            workflow = YAML.safe_load(File.read(path))
+            triggers = workflow["on"] || workflow[true]
+            abort "Cannot call #{name}" unless triggers.key?("workflow_call")
+            abort "No jobs in #{name}" if workflow.fetch("jobs").empty?
+          end
+          Dir.glob(".github/**/*.yml").each { |path| YAML.safe_load(File.read(path)) }
+          puts "Checked community links, required input roles and reusable workflow declarations."
+          RUBY

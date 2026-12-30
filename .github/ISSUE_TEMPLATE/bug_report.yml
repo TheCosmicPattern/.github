@@ -6,13 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        A hand calculation or a link to a failed run is welcome. Include code only when it helps reproduce the result.
+        A worked example or a link to a failed check is enough. For a security concern, ask for a private contact without posting details.
   - type: input
     id: module
     attributes:
-      label: Affected Module or Dossier
-      description: Path to the Python module, benchmark, or Markdown dossier
-      placeholder: "e.g., demonstrators/spiked_casorati_svd_and_fd_epoch_sieve.py"
+      label: Where did you see the problem?
+      description: Give a link, file, figure, formula or short quotation and the version if known.
+      placeholder: "For example, the claim about the third measurement in the paper"
     validations:
       required: true
   - type: textarea
@@ -25,12 +25,12 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: Expected vs. Observed Mathematical Result
+      label: What differs?
       description: What does the passage predict and what happens in this case?
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: OS and Python version, if relevant
-      placeholder: "e.g., macOS 15 / Python 3.12.7"
+      label: Environment, if relevant
+      description: Include the tool and version, such as Python, Lean or the browser.

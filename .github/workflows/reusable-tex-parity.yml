@@ -1,18 +1,25 @@
-name: Reusable TeX Compilation Verifier
+name: Check a TeX edition
 
 on:
   workflow_call:
     inputs:
       tex_directory:
-        description: "Directory containing .tex sources"
-        required: false
+        description: Directory for a standalone TeX build
         type: string
-        default: "tex"
+        default: tex
       compile_command:
-        description: "Command to compile all .tex sources"
-        required: false
+        description: Trusted caller command for a standalone TeX build
         type: string
-        default: 'for f in *.tex; do pdflatex -interaction=nonstopmode -halt-on-error "$f" && pdflatex -interaction=nonstopmode -halt-on-error "$f"; done'
+        default: |
+          set -e
+          for f in *.tex; do
+            pdflatex -interaction=nonstopmode -halt-on-error "$f"
+            pdflatex -interaction=nonstopmode -halt-on-error "$f"
+          done
+      paper:
+        description: Select a paper toolchain (core, arithmetic, spectral, fluid or logic)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -21,13 +28,96 @@ jobs:
   verify-tex:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - name: Install TeX Live
+        if: inputs.paper == ''
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-science
-      - name: Compile TeX sources
+      - name: Compile standalone sources
+        if: inputs.paper == ''
         working-directory: ${{ inputs.tex_directory }}
         run: ${{ inputs.compile_command }}
+
+      # The paper, manifest, proof kernel and reviewer examples come from
+      # the caller's checkout. A change here only reaches callers that adopt it.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: inputs.paper != ''
+        with:
+          python-version: "3.12"
+      - name: Exercise the paper from its archive and challenge the claim map
+        if: inputs.paper != ''
+        run: |
+          python3 -B tools/check_manifest.py
+          scratch=$(mktemp -d)
+          git archive HEAD | tar -x -C "$scratch"
+          cd "$scratch"
+          python3 -B tools/check_tex_parity.py
+          python3 -B tools/build_pages.py --outdir valid
+          test -s valid/index.html
+          graph=docs/governance/THEOREM_DAG.json
+          cp "$graph" original-graph.json
+          sed -i.bak '1s/^{/{"problem":"Conflicting title",/' "$graph"
+          if python3 -B tools/sop_gate.py 2>error.log; then exit 1; fi
+          grep -F 'duplicate DAG key' error.log
+          if python3 -B tools/build_pages.py --outdir duplicate 2>error.log; then exit 1; fi
+          grep -F 'duplicate DAG key' error.log
+          test ! -e duplicate/index.html
+          mv original-graph.json "$graph"
+          cp OPEN_STATEMENTS.md original-open.md
+          sed -i.bak 's/Current standing\*\* — Open\./Current standing** — Established./' OPEN_STATEMENTS.md
+          if python3 -B tools/sop_gate.py 2>error.log; then exit 1; fi
+          grep -F 'OPEN_STATEMENTS.md differs' error.log
+          if python3 -B tools/build_pages.py --outdir wrong-standing 2>error.log; then exit 1; fi
+          grep -F 'OPEN_STATEMENTS.md differs' error.log
+          test ! -e wrong-standing/OPEN_STATEMENTS.txt
+          mv original-open.md OPEN_STATEMENTS.md
+          claim=$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("docs/governance/THEOREM_DAG.json")
+          dag = json.loads(path.read_text())
+          key, claim = next(iter(dag["open"].items()))
+          claim["deps"].pop()
+          path.write_text(json.dumps(dag))
+          print(key)
+          PY
+          )
+          if python3 -B tools/build_pages.py --outdir invalid 2>error.log; then exit 1; fi
+          grep -i 'dependency mismatch' error.log | grep -F "$claim"
+          test ! -e invalid/index.html
+      - name: Install the paper's toolchain
+        if: inputs.paper != ''
+        env:
+          TOOLCHAIN: ${{ inputs.paper }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan poppler-utils
+          (cd lean && elan toolchain install "$(cat lean-toolchain)")
+          case "$TOOLCHAIN" in
+            core) ;;
+            arithmetic)
+              sudo apt-get install -y pari-gp pari-elldata
+              python3 -m pip install python-flint ;;
+            spectral) python3 -m pip install numpy scipy ;;
+            fluid) python3 -m pip install numpy python-flint ;;
+            logic) python3 -m pip install z3-solver ;;
+            *) echo "Unknown paper toolchain" >&2; exit 1 ;;
+          esac
+      - name: Prepare the document compiler
+        if: inputs.paper != ''
+        uses: wtfjoke/setup-tectonic@8a63d072f8390efdff59da7fa08aa49e3c1f5e1b # v3
+        with:
+          tectonic-version: "0.17.0"
+      - name: Check standalone calculations, Lean proofs, paper and delivered links
+        if: inputs.paper != ''
+        run: |
+          ./verify_all.sh
+          python3 -B tools/check_tex_parity.py --site
+      # The caller retains the deployment job and its permissions.
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: inputs.paper != '' && github.event_name != 'pull_request'
+        with:
+          path: _site

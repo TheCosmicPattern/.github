@@ -1,13 +1,9 @@
-# Security Policy
+# Reporting a security concern
 
-## Scope & Execution Model
+Use the affected repository's private reporting channel. If **Report a vulnerability** appears in its security tab, use the [private form](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). If no private channel is listed, ask the maintainers for a security contact in an issue. **Keep the details private.**
 
-Repositories across [`TheCosmicPattern`](https://github.com/TheCosmicPattern) provide deterministic mathematical proofs (Lean 4, LaTeX), standalone standard-library Python verifiers, and local C99/Octave numerical kernels operating in memory without network services, remote code execution, or untrusted deserialization.
+In the private report identify the repository, revision, affected command or build step, environment and possible impact. Remove credentials, personal data and private research from any example or log.
 
-## Reporting a Vulnerability
+The workshop includes mathematical manuscripts, programs and build tools. A local calculation and the steps that fetch dependencies, compile a paper or publish an artifact have different requirements. Consult the project's own instructions before running code.
 
-If you discover a security vulnerability (such as an algorithmic complexity DoS, parser or identifier-sanitization bypass, or CI workflow misconfiguration) in any `TheCosmicPattern` repository:
-
-1. Report it privately through **GitHub Private Vulnerability Reporting** (`Security` → `Report a vulnerability`) on the affected repository rather than opening a public issue.
-2. Include a minimal reproduction input and your runtime environment (`python3 --version`, compiler, or OS).
-3. Reports are reviewed promptly, and verified fixes ship with regression tests.
+For an ordinary mathematical disagreement, use the project's issue forms. A reproducible calculation with no sensitive details helps others investigate.

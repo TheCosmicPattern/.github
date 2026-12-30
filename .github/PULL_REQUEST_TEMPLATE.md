@@ -1,10 +1,9 @@
-## Summary
+## What can someone do with this change?
 
-Describe the theorem, verifier, benchmark, or bug fix and link any related issue.
+Link the affected passage, example or issue. Give the before and after result and the conditions under which it holds.
 
-## Verification Checklist
+## How can someone check it?
 
-- [ ] Exact reference check (`int`, `fractions.Fraction`, or Lean 4 `0 sorry`) included
-- [ ] Failing control included (`check` fails when the hypothesis, carry, or order is broken)
-- [ ] Explicit scope and non-claims preserved; confirmed prior defects logged in `ERRATA.md` if applicable
-- [ ] Repository test and CI verification suite passes cleanly (`python3 -B -W error` / `lake build` / `make test`)
+Include the calculation, command or reading path. Which change would make it fail? Give the evidence from the program, proof, figure or package someone will receive. Link relevant errata and state what still needs checking.
+
+If this consolidates material, explain which work disappears and how to recover the old use.
