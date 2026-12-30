@@ -12,6 +12,10 @@ on:
         required: false
         type: string
         default: '["3.9", "3.12"]'
+      linux_only:
+        description: "Run only the Linux legs when the caller has no macOS suite"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,20 +23,26 @@ permissions:
 jobs:
   verify-python:
     runs-on: ${{ matrix.os }}
+    # The Ubuntu tool cache lacks 3.9. Keep that interpreter in the same
+    # test selection so a new comparison reaches the oldest Linux client.
+    container: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.9' && 'python:3.9' || '' }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(inputs.linux_only && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest"]') }}
         python-version: ${{ fromJson(inputs.python_versions) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: ${{ !job.container.id }}
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run standard-library verification suite
+        shell: bash
         env:
+          REQUESTED_PYTHON: ${{ matrix.python-version }}
           PYTHONDONTWRITEBYTECODE: "1"
           PYTHONWARNINGS: "error"
         run: ${{ inputs.test_command }}
