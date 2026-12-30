@@ -12,7 +12,7 @@ GitHub supplies a [default](https://docs.github.com/en/communities/setting-up-yo
 
 A workflow runs when a project [calls it](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows). Pin the reviewed commit and use only trusted commands from the caller's workflow.
 
-- [Standard-library Python](.github/workflows/reusable-python-verify.yml) runs `test_command` on Linux and macOS with bytecode disabled and warnings treated as errors. Supply `python_versions` as a JSON list to change the interpreter coverage.
+- [Standard-library Python](.github/workflows/reusable-python-verify.yml) runs the caller’s `test_command` on Linux and macOS with bytecode disabled and warnings treated as errors. Pass `python_versions` as a JSON list of strings. Linux runs 3.9 in its own container. Use `linux_only: true` for a Linux suite. The [working example](.github/workflows/verify.yml) compares the interpreter actually running with `REQUESTED_PYTHON`.
 - [TeX](.github/workflows/reusable-tex-parity.yml) runs two passes per file in `tex`. A caller can specify `tex_directory` and `compile_command`.
 - For a paper with a Lean library and claim map, the same TeX workflow takes a `paper` toolchain instead. It checks the caller's archive, programs, proofs, PDF and diagram. The caller retains its publication permissions. The paper's `FOR_REVIEWERS.md` names the calculations a reviewer needs. Removing both copies of a program can leave byte comparisons intact while breaking a worked example.
 
