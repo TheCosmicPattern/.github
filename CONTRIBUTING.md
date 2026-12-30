@@ -1,18 +1,15 @@
-# Contributing to `TheCosmicPattern`
+# Contributing to TheCosmicPattern
 
-[Open research board](https://github.com/users/TheCosmicPattern/projects/2) · [Scene Atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md)
+[Open research](https://github.com/users/TheCosmicPattern/projects/2) · [Workshop atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md)
 
-An explicit worked example or counterexample is enough to start. Use **Bug or Counterexample Report** when a stated theorem, table, or calculation disagrees with an input or run; use **Mathematical question or proposal** for a proof step, hypothesis check, benchmark comparison, or integration.
+Start with a question, example or counterexample. Choose the relevant project's issue form. A quotation and the step where you got a different result can be enough. You can also report an explanation you couldn’t follow, a figure that loses information in print or a link that reaches the right page but the wrong argument. For security concerns follow the [private reporting instructions](https://github.com/TheCosmicPattern/.github/blob/main/SECURITY.md).
 
-## Core Standards
+## Show why the change matters
 
-1. **Exact Reference Verification & Failing Controls**:
-   - Pair numerical, floating-point, or bit-packed fast paths with exact `int`, `fractions.Fraction`, or Lean 4 (`0 sorry`) verification.
-   - Include a failing control (dropped term, swapped evaluation order, or out-of-domain input) demonstrating that the check rejects the defective variant.
-2. **Explicit Domain & Scope Guards**:
-   - State finite carrier bounds, assumptions, and non-claims directly alongside every theorem or benchmark.
-   - Record confirmed mathematical or computational corrections in the affected repository's `ERRATA.md`.
-3. **Minimal Runtime Dependencies**:
-   - Keep core Python verifiers compatible with standard-library CPython `3.9+` (`python3 -B -W error`) unless a repository explicitly declares specialized build toolchains (Lean 4, C99, Octave, or TeX).
-4. **Licensing**:
-   - Contributions to a repository are submitted under that repository's root `LICENSE`.
+Suppose a paper and a program agree on a total. Exchange two entries while keeping that total fixed. Can you still draw the same conclusion? Give the smallest example that shows what changes, including the assumptions, units and the observations available together. A close case in which the conclusion still holds helps locate the boundary.
+
+- For a proof, identify the step and its hypotheses. Distinguish a finite check from a general argument. Record a confirmed correction in the project's errata.
+- For an implementation, keep an independent reference calculation and demonstrate a failure it catches. Use exact integers, fractions or a formal proof where applicable. For a numerical estimate retain the precision, error and method. A green run with the relevant case missing leaves the question open.
+- For a release, check the delivered version with the files and tools a recipient actually has. Keep the core standard-library programs usable with `python3 -B -W error` on supported Python versions, including 3.9 where promised. Check the local guide for additional requirements such as Lean, C99, Octave, TeX and numerical libraries.
+
+Follow the receiving repository's contribution terms and license. Credit the source of examples, claims and corrections. Include only information intended for public use.

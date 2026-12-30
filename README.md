@@ -1,16 +1,19 @@
-# `TheCosmicPattern/.github` — Shared Community Health Defaults & Reusable Workflows
+# Contributing across TheCosmicPattern
 
-Default community health files and reusable GitHub Actions workflows (`workflow_call`) for [`TheCosmicPattern`](https://github.com/TheCosmicPattern) repositories that do not define repository-specific overrides.
+A hand calculation is enough to start. In the repository where you found a result, open **Issues** and choose a form. Include a link to the passage, the input and what you expected. For a general question, the [workshop atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md) can help locate the work.
 
-- **Profile overview & cross-repository Scene Atlas:** [`TheCosmicPattern/TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) ([`ATLAS.md`](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md))
-- **Per-repository licensing:** Each repository carries its own `LICENSE` and `NOTICE` at its root so repository-specific terms are never shadowed here.
+## What a contributor sees
 
-## Contents
+[Bug or counterexample](.github/ISSUE_TEMPLATE/bug_report.yml) · [Mathematical question](.github/ISSUE_TEMPLATE/mathematical_question.yml) · [Pull request](.github/PULL_REQUEST_TEMPLATE.md) · [Contributing](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md) · [Report a security concern privately](SECURITY.md)
 
-- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — Contributor Covenant 2.1 community standards
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Mathematical verification, zero-dependency, and failing-control contribution guidelines
-- [`SECURITY.md`](SECURITY.md) — Threat model and GitHub Private Vulnerability Reporting guidelines
-- [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) — Structured forms for bug/counterexample reports and mathematical questions
-- [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — Verification and scope checklist
-- [`.github/workflows/reusable-python-verify.yml`](.github/workflows/reusable-python-verify.yml) — Reusable `workflow_call` matrix verifier for pure standard-library Python `3.9+` suites (`-B -W error`)
-- [`.github/workflows/reusable-tex-parity.yml`](.github/workflows/reusable-tex-parity.yml) — Reusable `workflow_call` LaTeX compilation check (`latexmk` / `pdflatex`)
+GitHub supplies a [default](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file) where the receiving repository has no local version. A local issue template or its configuration replaces the entire menu. A download includes only the files shipped by that project. Consult its own license and notices.
+
+## What a maintainer can reuse
+
+A workflow runs when a project [calls it](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows). Pin the reviewed commit and use only trusted commands from the caller's workflow.
+
+- [Standard-library Python](.github/workflows/reusable-python-verify.yml) runs `test_command` on Linux and macOS with bytecode disabled and warnings treated as errors. Supply `python_versions` as a JSON list to change the interpreter coverage.
+- [TeX](.github/workflows/reusable-tex-parity.yml) runs two passes per file in `tex`. A caller can specify `tex_directory` and `compile_command`.
+- For a paper with a Lean library and claim map, the same TeX workflow takes a `paper` toolchain instead. It checks the caller's archive, programs, proofs, PDF and diagram. The caller retains its publication permissions. The paper's `FOR_REVIEWERS.md` names the calculations a reviewer needs. Removing both copies of a program can leave byte comparisons intact while breaking a worked example.
+
+To challenge a change, run the paper's `./verify_all.sh` and `python3 -B tools/check_tex_parity.py --site`. Check a passage through the resulting `_site/index.html` and follow a claim in both directions. A successful build cannot judge the proof.
